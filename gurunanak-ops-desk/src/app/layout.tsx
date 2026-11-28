@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import { Fraunces, Manrope } from "next/font/google";
-import { OpsProvider } from "@/lib/store";
-import { Shell } from "@/components/Shell";
 import "./globals.css";
 
 const display = Fraunces({
@@ -28,9 +26,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${display.variable} ${body.variable} antialiased`}>
-        <OpsProvider>
-          <Shell>{children}</Shell>
-        </OpsProvider>
+        {children}
       </body>
     </html>
   );

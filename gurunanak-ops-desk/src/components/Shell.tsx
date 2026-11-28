@@ -6,7 +6,7 @@ import { t } from "@/lib/i18n";
 import { useOps } from "@/lib/store";
 
 const links = [
-  { href: "/", key: "navHome" as const },
+  { href: "/dashboard", key: "navHome" as const },
   { href: "/bookings", key: "navBookings" as const },
   { href: "/camps", key: "navCamps" as const },
   { href: "/results", key: "navResults" as const },

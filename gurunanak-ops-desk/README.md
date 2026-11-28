@@ -24,7 +24,8 @@ Demo data persists in the browser (`localStorage`). Use **Reset demo** to restor
 
 | Area | What staff can do |
 |------|-------------------|
-| Overview | Open bookings, waiting referrals, stuck results at a glance |
+| Landing (`/`) | Plain-language intro to the system with links into the demo |
+| Overview (`/dashboard`) | Open bookings, waiting referrals, stuck results at a glance |
 | Bookings | Log phone requests, confirm against free slots, SMS preview (EN/SW) |
 | Camps | Urgency-sorted outreach queue with full lifecycle actions |
 | Results | Search by name / phone / receipt; see step timeline + age flags |
@@ -46,7 +47,7 @@ Demo data persists in the browser (`localStorage`). Use **Reset demo** to restor
 
 ```
 src/
-  app/           # Overview, bookings, camps, results pages
+  app/           # Landing page (/) + (desk)/ group: dashboard, bookings, camps, results
   components/    # Shell, badges
   lib/           # types, seed data, i18n, format helpers, store
 ```

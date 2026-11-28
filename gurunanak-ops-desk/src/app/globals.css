@@ -189,3 +189,70 @@ table.data td {
 table.data tr:last-child td {
   border-bottom: none;
 }
+
+/* ---------- Landing page ---------- */
+
+html {
+  scroll-behavior: smooth;
+}
+
+.landing-wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+}
+
+.btn-lg {
+  padding: 0.8rem 1.3rem;
+  font-size: 1rem;
+  border-radius: 12px;
+}
+
+.hero-underline {
+  background-image: linear-gradient(transparent 62%, var(--mint) 62%);
+  padding: 0 0.1em;
+}
+
+.hero-glow {
+  position: absolute;
+  inset: -12% -8% -12% -8%;
+  background:
+    radial-gradient(circle at 30% 30%, rgba(11, 95, 90, 0.22), transparent 60%),
+    radial-gradient(circle at 80% 80%, rgba(196, 122, 18, 0.16), transparent 55%);
+  filter: blur(30px);
+  z-index: 0;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.float-card {
+  animation: float 5s ease-in-out infinite;
+}
+
+.cta-band {
+  background:
+    radial-gradient(ellipse 60% 80% at 100% 0%, rgba(200, 230, 223, 0.25), transparent 60%),
+    linear-gradient(135deg, var(--teal) 0%, var(--teal-deep) 100%);
+  box-shadow: var(--shadow);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .float-card,
+  .flag-dot,
+  .animate-rise,
+  .animate-rise-delay {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
