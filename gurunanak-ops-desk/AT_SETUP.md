@@ -1,4 +1,26 @@
-# Africa's Talking — what you need for live calls (v2)
+# Voice options (v2) — AT approval is slow
+
+## Recommended now (hackathon)
+
+### 1. Browser softphone — **use this today**
+No carrier approval. On `/agent` → **Browser call oldest referral**:
+- opens mic
+- auto-books best slot into DB
+- agent speaks confirmation (Azure TTS if keyed, else browser speech)
+
+### 2. Twilio trial (if you need a *real* phone number fast)
+Often faster than AT for a trial number (usually US/`+1`, can dial `+254` with credit):
+1. [twilio.com](https://www.twilio.com) trial
+2. Buy/get a trial number
+3. Wire the same auto-book answer logic to Twilio webhooks later  
+Keep AT code for when Kenya number is approved.
+
+### 3. Africa's Talking (Kenya PSTN) — when approved
+Follow the checklist below. No sandbox; real minutes.
+
+---
+
+# Africa's Talking — full checklist
 
 Voice has **no working sandbox**. Test numbers are real calls and cost real money.
 

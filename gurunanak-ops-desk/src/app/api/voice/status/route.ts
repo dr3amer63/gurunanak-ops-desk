@@ -8,10 +8,12 @@ export async function GET() {
   return NextResponse.json({
     ...cfg,
     canDial: cfg.africastalking,
+    canBrowserCall: true,
     canHearWithPaza: cfg.paza,
     canSpeakWithAzure: cfg.azureTts,
+    recommended: cfg.africastalking ? "africastalking" : "browser",
     note: cfg.africastalking
-      ? "Africa's Talking ready — agents can place/answer calls when webhooks are public."
-      : "No live calling yet. Add AT_USERNAME, AT_API_KEY, AT_VOICE_NUMBER (+ optional HF_TOKEN / AZURE_SPEECH_KEY).",
+      ? "Africa's Talking ready for PSTN dial."
+      : "AT not ready — use browser softphone (mic + TTS). No carrier approval needed. Twilio trial is the next PSTN option if you need a real number fast.",
   });
 }

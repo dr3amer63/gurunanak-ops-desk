@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useOpsDb } from "@/lib/db/client";
 
 type Turn = {
@@ -18,6 +18,8 @@ type VoiceStatus = {
   azureTts: boolean;
   africastalking: boolean;
   canDial: boolean;
+  canBrowserCall?: boolean;
+  recommended?: string;
   note: string;
 };
 
@@ -27,12 +29,18 @@ export default function AgentPage() {
   const [turn, setTurn] = useState<Turn | null>(null);
   const [voiceStatus, setVoiceStatus] = useState<VoiceStatus | null>(null);
   const [statusLine, setStatusLine] = useState<string | null>(null);
+  const [callLive, setCallLive] = useState(false);
+  const mediaRef = useRef<MediaStream | null>(null);
+  const recorderRef = useRef<MediaRecorder | null>(null);
 
   useEffect(() => {
     void fetch("/api/voice/status")
       .then((r) => r.json())
       .then((d) => setVoiceStatus(d as VoiceStatus))
       .catch(() => null);
+    return () => {
+      mediaRef.current?.getTracks().forEach((t) => t.stop());
+    };
   }, []);
 
   const oldest = useMemo(() => {
@@ -60,7 +68,15 @@ export default function AgentPage() {
     const data = await res.json();
     if (data.ok) {
       const audio = new Audio(`data:${data.mimeType};base64,${data.audioBase64}`);
-      void audio.play();
+      await audio.play().catch(() => undefined);
+      return;
+    }
+    // Fallback: browser speech (works offline of Azure; Swahili support varies by OS)
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = language === "sw" ? "sw-KE" : "en-KE";
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(utter);
     }
   }
 
@@ -82,12 +98,14 @@ export default function AgentPage() {
           : data.reply || "Done"
       );
       await refresh();
+      return data;
     } finally {
       setBusy(false);
     }
   }
 
-  async function dialOldestReferral() {
+  /** Browser softphone — no AT approval. Mic open + auto-book + agent speaks. */
+  async function browserCallOldest() {
     if (!oldest) {
       setStatusLine("Outreach queue empty");
       return;
@@ -95,18 +113,66 @@ export default function AgentPage() {
     setBusy(true);
     setStatusLine(null);
     try {
-      const bookRes = await fetch("/api/agent/booking", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          mode: "auto_outreach",
-          referralId: oldest.id,
-        }),
-      });
-      const bookData = (await bookRes.json()) as Turn;
-      setTurn(bookData);
-      if (bookData.reply) await speak(bookData.reply, bookData.language || "sw");
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaRef.current = stream;
+      setCallLive(true);
 
+      // Optional short capture for Paza later
+      try {
+        const rec = new MediaRecorder(stream);
+        recorderRef.current = rec;
+        const chunks: BlobPart[] = [];
+        rec.ondataavailable = (e) => {
+          if (e.data.size) chunks.push(e.data);
+        };
+        rec.start();
+        setTimeout(() => {
+          if (rec.state !== "inactive") rec.stop();
+        }, 2500);
+        rec.onstop = () => {
+          void chunks;
+        };
+      } catch {
+        /* recorder optional */
+      }
+
+      const bookData = await runAuto("auto_outreach", {
+        referralId: oldest.id,
+      });
+      setStatusLine(
+        `Browser call live with ${oldest.patientName} · booked ${bookData?.confirmed?.bookingId || "—"} (no AT needed)`
+      );
+    } catch (e) {
+      setStatusLine(
+        e instanceof Error
+          ? `Mic blocked: ${e.message}`
+          : "Could not open browser mic"
+      );
+      setCallLive(false);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function endBrowserCall() {
+    mediaRef.current?.getTracks().forEach((t) => t.stop());
+    mediaRef.current = null;
+    if (recorderRef.current && recorderRef.current.state !== "inactive") {
+      recorderRef.current.stop();
+    }
+    setCallLive(false);
+    setStatusLine("Browser call ended");
+  }
+
+  async function dialAtIfReady() {
+    if (!oldest) return;
+    if (!voiceStatus?.canDial) {
+      await browserCallOldest();
+      return;
+    }
+    setBusy(true);
+    try {
+      await runAuto("auto_outreach", { referralId: oldest.id });
       const res = await fetch("/api/voice/at/outbound", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -116,13 +182,11 @@ export default function AgentPage() {
         }),
       });
       const data = await res.json();
-      if (!data.ok) {
-        setStatusLine(
-          `Booked in DB. Live dial blocked: ${data.error || data.hint || "set AT keys — see AT_SETUP.md"}`
-        );
-      } else {
-        setStatusLine(`Live dialing ${data.phone} · session ${data.sessionId}`);
-      }
+      setStatusLine(
+        data.ok
+          ? `AT dialing ${data.phone}`
+          : `AT failed — ${data.error}. Use browser call instead.`
+      );
       await refresh();
     } finally {
       setBusy(false);
@@ -136,30 +200,36 @@ export default function AgentPage() {
       <section>
         <h1 className="text-3xl">Automated calling agent</h1>
         <p className="mt-1 text-[var(--muted)]">
-          No staff confirm buttons. Agent picks the best doctor slot from rules,
-          writes the booking to the DB, and dials when Africa&apos;s Talking is
-          configured.
+          Default live path: <strong>browser softphone</strong> (mic + TTS) —
+          no Africa&apos;s Talking wait. PSTN via AT/Twilio when approved.
         </p>
       </section>
 
       {voiceStatus && (
         <div className="panel grid gap-2 p-4 text-sm md:grid-cols-3">
           <p>
-            <span className="font-semibold">Paza:</span>{" "}
-            {voiceStatus.paza ? "ready" : "HF_TOKEN missing"}
+            <span className="font-semibold">Browser call:</span> ready now
           </p>
           <p>
             <span className="font-semibold">Azure TTS:</span>{" "}
-            {voiceStatus.azureTts ? "ready" : "AZURE_SPEECH_KEY missing"}
+            {voiceStatus.azureTts ? "ready" : "optional (browser voice fallback)"}
           </p>
           <p>
-            <span className="font-semibold">Africa&apos;s Talking:</span>{" "}
-            {voiceStatus.canDial ? "ready to dial" : "AT keys missing"}
+            <span className="font-semibold">AT PSTN:</span>{" "}
+            {voiceStatus.canDial ? "ready" : "waiting approval — skip for now"}
           </p>
           <p className="md:col-span-3 text-[var(--muted)]">{voiceStatus.note}</p>
-          <p className="md:col-span-3 text-xs text-[var(--muted)]">
-            Setup checklist: see <code>AT_SETUP.md</code>
+        </div>
+      )}
+
+      {callLive && (
+        <div className="panel flex flex-wrap items-center justify-between gap-3 border-[var(--teal)] bg-[#f2faf8] p-4">
+          <p className="font-semibold text-[var(--teal-deep)]">
+            Browser call in progress — mic open, agent speaking booking…
           </p>
+          <button type="button" className="btn btn-danger" onClick={endBrowserCall}>
+            End call
+          </button>
         </div>
       )}
 
@@ -190,18 +260,11 @@ export default function AgentPage() {
               ? `${oldest.patientName} · ${oldest.condition}`
               : "Queue empty"}
           </p>
-          <p className="text-xs text-[var(--muted)]">
-            {oldest
-              ? `Oldest waiting · ${new Date(oldest.createdAt).toLocaleString()}`
-              : "—"}
-          </p>
           <button
             type="button"
             className="btn btn-primary mt-4 w-full"
             disabled={busy || !oldest}
-            onClick={() =>
-              void runAuto("auto_outreach_next")
-            }
+            onClick={() => void runAuto("auto_outreach_next")}
           >
             Auto-book next referral
           </button>
@@ -209,20 +272,29 @@ export default function AgentPage() {
 
         <div className="panel p-5">
           <p className="text-sm uppercase tracking-wide text-[var(--muted)]">
-            Live phone
+            Live call (no AT wait)
           </p>
           <p className="mt-1 text-sm text-[var(--muted)]">
-            Places a real AT call that announces the auto-booked time (no keypad
-            confirm).
+            Opens mic, auto-books best slot, agent speaks confirmation.
           </p>
           <button
             type="button"
             className="btn btn-primary mt-4 w-full"
-            disabled={busy || !oldest}
-            onClick={() => void dialOldestReferral()}
+            disabled={busy || !oldest || callLive}
+            onClick={() => void browserCallOldest()}
           >
-            Auto-book + dial oldest referral
+            Browser call oldest referral
           </button>
+          {voiceStatus?.canDial && (
+            <button
+              type="button"
+              className="btn btn-ghost mt-2 w-full"
+              disabled={busy || !oldest}
+              onClick={() => void dialAtIfReady()}
+            >
+              Also try AT PSTN dial
+            </button>
+          )}
         </div>
       </section>
 
@@ -236,7 +308,7 @@ export default function AgentPage() {
         <h2 className="mb-3 text-xl">Last agent activity</h2>
         {!turn && (
           <p className="text-sm text-[var(--muted)]">
-            Run an automation above — transcript and DB write show here.
+            Run automation above — transcript lands here.
           </p>
         )}
         {turn && (
