@@ -2,19 +2,24 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { t } from "@/lib/i18n";
-import { useOps } from "@/lib/store";
+import { useOpsDb } from "@/lib/db/client";
+import { t, type CopyKey } from "@/lib/i18n";
 
-const links = [
-  { href: "/dashboard", key: "navHome" as const },
-  { href: "/bookings", key: "navBookings" as const },
-  { href: "/camps", key: "navCamps" as const },
-  { href: "/results", key: "navResults" as const },
+const links: { href: string; key: CopyKey }[] = [
+  { href: "/dashboard", key: "navHome" },
+  { href: "/bookings", key: "navBookings" },
+  { href: "/camps", key: "navCamps" },
+  { href: "/agent", key: "navAgent" },
+  { href: "/journey", key: "navJourney" },
+  { href: "/work", key: "navWork" },
+  { href: "/brief", key: "navBrief" },
+  { href: "/results", key: "navResults" },
+  { href: "/db", key: "navDb" },
 ];
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { lang, setLang, resetDemo } = useOps();
+  const { lang, setLang, resetDemo, loading, store } = useOpsDb();
 
   return (
     <div className="desk-shell">
@@ -28,6 +33,13 @@ export function Shell({ children }: { children: React.ReactNode }) {
               </span>
             </p>
             <p className="mt-1 max-w-xl text-[var(--muted)]">{t(lang, "tagline")}</p>
+            <p className="mt-1 text-xs text-[var(--muted)]">
+              {loading
+                ? "Loading DB…"
+                : store
+                  ? `${store.patients.length} Synthea patients · ${store.slots.filter((s) => !s.taken).length} free slots · ${store.meta.source}`
+                  : "DB offline"}
+            </p>
           </div>
           <div className="flex items-center gap-2">
             <button
@@ -37,7 +49,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
             >
               {t(lang, "langToggle")}
             </button>
-            <button type="button" className="btn btn-ghost" onClick={resetDemo}>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={() => void resetDemo()}
+            >
               Reset demo
             </button>
           </div>

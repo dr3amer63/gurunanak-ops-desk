@@ -1,4 +1,4 @@
-import { OpsProvider } from "@/lib/store";
+import { OpsDbProvider } from "@/lib/db/client";
 import { Shell } from "@/components/Shell";
 
 export default function DeskLayout({
@@ -7,8 +7,8 @@ export default function DeskLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <OpsProvider>
+    <OpsDbProvider>
       <Shell>{children}</Shell>
-    </OpsProvider>
+    </OpsDbProvider>
   );
 }
