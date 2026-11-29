@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { runOutreachTurn, runBookingTurn } from "@/lib/agent/booking-engine";
+import { autoBook, autoBookOutreach } from "@/lib/agent/booking-engine";
 import { readStore, updateStore } from "@/lib/db/store";
 import {
   atConfigured,
@@ -12,8 +12,7 @@ import { saveVoiceSession } from "@/lib/voice/sessions";
 export const runtime = "nodejs";
 
 /**
- * Place an outbound call to a camp referral (or booking patient).
- * Africa's Talking will dial, then hit /api/voice/at/answer when connected.
+ * Place outbound call. Slot is chosen automatically; answer webhook announces it.
  */
 export async function POST(req: Request) {
   const body = await req.json().catch(() => ({}));
@@ -25,7 +24,7 @@ export async function POST(req: Request) {
         ok: false,
         error: "Africa's Talking not configured",
         status: cfg,
-        hint: "Set AT_USERNAME, AT_API_KEY, AT_VOICE_NUMBER in .env.local. Expose APP_BASE_URL (ngrok) for answer webhooks.",
+        hint: "See AT_SETUP.md — set AT_USERNAME, AT_API_KEY, AT_VOICE_NUMBER, APP_BASE_URL",
       },
       { status: 400 }
     );
@@ -40,7 +39,7 @@ export async function POST(req: Request) {
   let language: "en" | "sw" = "sw";
   let offeredSlotIds: string[] = [];
   let resolvedPatientId = patientId;
-  let resolvedReferralId = referralId;
+  const resolvedReferralId = referralId;
 
   if (referralId) {
     const referral = store.referrals.find((r) => r.id === referralId);
@@ -50,8 +49,10 @@ export async function POST(req: Request) {
     phone = referral.phone;
     language = referral.language;
     resolvedPatientId = referral.patientId;
-    const turn = runOutreachTurn({ store, referralId });
-    offeredSlotIds = turn.offeredSlots?.map((s) => s.id) || [];
+    const turn = autoBookOutreach({ store, referralId });
+    offeredSlotIds = turn.confirmed?.slotId
+      ? [turn.confirmed.slotId]
+      : turn.offeredSlots?.map((s) => s.id) || [];
   } else if (patientId) {
     const patient = store.patients.find((p) => p.id === patientId);
     if (!patient) {
@@ -59,16 +60,12 @@ export async function POST(req: Request) {
     }
     phone = patient.phone;
     language = patient.language;
-    const turn = runBookingTurn({
+    const turn = autoBook({
       store,
-      message:
-        language === "sw"
-          ? "Nataka miadi"
-          : "I need an appointment",
       patientId,
       languageHint: language,
     });
-    offeredSlotIds = turn.offeredSlots?.map((s) => s.id) || [];
+    offeredSlotIds = turn.confirmed?.slotId ? [turn.confirmed.slotId] : [];
   }
 
   if (!phone) {
@@ -101,7 +98,7 @@ export async function POST(req: Request) {
         transcript: [
           {
             role: "agent",
-            text: `Dialing ${phone}…`,
+            text: `Dialing ${phone} (auto-book session)…`,
             at: now,
           },
         ],
@@ -114,7 +111,6 @@ export async function POST(req: Request) {
   }));
 
   const base = publicBaseUrl(req);
-  // AT uses the number's configured callback URL for answer — we also pass clientRequestId = sessionId
   try {
     const result = await placeOutboundCall({
       to: phone,
@@ -129,7 +125,6 @@ export async function POST(req: Request) {
       offeredSlotIds,
       at: result,
       answerUrl: `${base}/api/voice/at/answer?sessionId=${sessionId}`,
-      note: "Configure this answer URL on your AT voice number callback if AT ignores per-call answerUrl.",
     });
   } catch (e) {
     return NextResponse.json(

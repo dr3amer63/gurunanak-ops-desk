@@ -18,8 +18,9 @@ export function xmlResponse(body: string) {
   return `<?xml version="1.0" encoding="UTF-8"?><Response>${body}</Response>`;
 }
 
-export function say(text: string, language: "en" | "sw" = "sw") {
+export function say(text: string, _language: "en" | "sw" = "sw") {
   // Africa's Talking Say; Swahili text still helps even if voice engine is limited
+  void _language;
   const escaped = text
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")

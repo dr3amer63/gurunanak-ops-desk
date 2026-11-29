@@ -3,14 +3,12 @@
 import { useMemo, useState } from "react";
 import { StatusPill } from "@/components/Badges";
 import { useOpsDb } from "@/lib/db/client";
-import { getFreeSlots } from "@/lib/db/slots";
-import type { Specialty } from "@/lib/db/types";
 import { formatWhen, relativeAge } from "@/lib/format";
 
 export default function BookingsPage() {
   const { store, lang, refresh } = useOpsDb();
-  const [confirmingId, setConfirmingId] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
   const open = useMemo(
     () =>
@@ -19,46 +17,49 @@ export default function BookingsPage() {
       ) || [],
     [store]
   );
-
-  const confirming = store?.bookings.find((b) => b.id === confirmingId);
-  const slots =
-    store && confirming
-      ? getFreeSlots({
-          slots: store.slots,
-          clinic: confirming.clinic,
-          specialty: confirming.specialty as Specialty | undefined,
-        }).slice(0, 6)
-      : [];
+  const confirmed = useMemo(
+    () =>
+      store?.bookings.filter((b) => b.status === "confirmed").slice(0, 15) ||
+      [],
+    [store]
+  );
 
   if (!store) return <p className="text-[var(--muted)]">Loading…</p>;
 
-  async function confirm(slotId: string) {
-    const res = await fetch("/api/actions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        action: "confirm_booking",
-        bookingId: confirmingId,
-        slotId,
-      }),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      setMsg(data.error || "Failed");
-      return;
+  async function autoBookInbox() {
+    setBusy(true);
+    try {
+      const res = await fetch("/api/agent/booking", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode: "auto_inbox" }),
+      });
+      const data = await res.json();
+      setMsg(data.reply || `Processed ${data.processed}`);
+      await refresh();
+    } finally {
+      setBusy(false);
     }
-    setMsg(`Confirmed ${data.booking?.patientName} → ${slotId}`);
-    setConfirmingId(null);
-    await refresh();
   }
 
   return (
     <div className="space-y-6">
-      <section>
-        <h1 className="text-3xl">Booking inbox</h1>
-        <p className="mt-1 text-[var(--muted)]">
-          Slots come from doctor working-day rules. Confirm writes to Live DB.
-        </p>
+      <section className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-3xl">Booking inbox</h1>
+          <p className="mt-1 text-[var(--muted)]">
+            Agent auto-books the best rule-based slot. No manual confirm
+            buttons.
+          </p>
+        </div>
+        <button
+          type="button"
+          className="btn btn-primary"
+          disabled={busy || open.length === 0}
+          onClick={() => void autoBookInbox()}
+        >
+          {busy ? "…" : `Auto-book open (${open.length})`}
+        </button>
       </section>
 
       {msg && (
@@ -68,6 +69,9 @@ export default function BookingsPage() {
       )}
 
       <section className="panel overflow-hidden">
+        <div className="border-b border-[var(--line)] px-4 py-3 font-semibold">
+          Waiting for agent
+        </div>
         <div className="table-wrap">
           <table className="data">
             <thead>
@@ -75,8 +79,7 @@ export default function BookingsPage() {
                 <th>Patient</th>
                 <th>Clinic</th>
                 <th>Status</th>
-                <th>Age</th>
-                <th>Actions</th>
+                <th>Waiting</th>
               </tr>
             </thead>
             <tbody>
@@ -85,37 +88,21 @@ export default function BookingsPage() {
                   <td>
                     <p className="font-semibold">{b.patientName}</p>
                     <p className="text-xs text-[var(--muted)]">
-                      {b.phone} · {b.language.toUpperCase()} · {b.channel}
+                      {b.phone} · {b.channel}
                     </p>
                   </td>
+                  <td>{b.clinic}</td>
                   <td>
-                    {b.clinic}
-                    {b.preferredDay && (
-                      <p className="text-xs text-[var(--muted)]">{b.preferredDay}</p>
-                    )}
-                  </td>
-                  <td>
-                    <StatusPill tone={b.status === "callback" ? "warn" : "info"}>
-                      {b.status}
-                    </StatusPill>
+                    <StatusPill tone="info">{b.status}</StatusPill>
                   </td>
                   <td className="text-sm text-[var(--muted)]">
                     {relativeAge(b.createdAt, lang)}
-                  </td>
-                  <td>
-                    <button
-                      type="button"
-                      className="btn btn-primary"
-                      onClick={() => setConfirmingId(b.id)}
-                    >
-                      Confirm
-                    </button>
                   </td>
                 </tr>
               ))}
               {open.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="py-8 text-center text-[var(--muted)]">
+                  <td colSpan={4} className="py-8 text-center text-[var(--muted)]">
                     Inbox clear
                   </td>
                 </tr>
@@ -125,8 +112,43 @@ export default function BookingsPage() {
         </div>
       </section>
 
+      <section className="panel overflow-hidden">
+        <div className="border-b border-[var(--line)] px-4 py-3 font-semibold">
+          Confirmed (agent / voice)
+        </div>
+        <div className="table-wrap">
+          <table className="data">
+            <thead>
+              <tr>
+                <th>Patient</th>
+                <th>Clinic</th>
+                <th>Slot</th>
+                <th>Channel</th>
+              </tr>
+            </thead>
+            <tbody>
+              {confirmed.map((b) => {
+                const slot = store.slots.find((s) => s.id === b.slotId);
+                return (
+                  <tr key={b.id}>
+                    <td>{b.patientName}</td>
+                    <td>{b.clinic}</td>
+                    <td className="text-sm">
+                      {slot
+                        ? `${formatWhen(slot.startsAt, lang)} · ${slot.doctorName}`
+                        : b.slotId || "—"}
+                    </td>
+                    <td>{b.channel}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
       <section className="panel p-5">
-        <h2 className="mb-3 text-xl">Free slots (rule-generated)</h2>
+        <h2 className="mb-3 text-xl">Free slots (from doctor rules)</h2>
         <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
           {store.slots
             .filter((s) => !s.taken)
@@ -143,44 +165,6 @@ export default function BookingsPage() {
             ))}
         </div>
       </section>
-
-      {confirming && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4">
-          <div className="panel w-full max-w-lg p-5">
-            <h3 className="text-xl">Confirm — {confirming.patientName}</h3>
-            <div className="mt-4 space-y-2">
-              {slots.map((s) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  className="flex w-full items-center justify-between rounded-xl border border-[var(--line)] px-3 py-3 text-left hover:border-[var(--teal)]"
-                  onClick={() => void confirm(s.id)}
-                >
-                  <span>
-                    <span className="block font-semibold">
-                      {formatWhen(s.startsAt, lang)}
-                    </span>
-                    <span className="text-sm text-[var(--muted)]">
-                      {s.doctorName}
-                    </span>
-                  </span>
-                  <span className="btn btn-primary">Confirm</span>
-                </button>
-              ))}
-              {slots.length === 0 && (
-                <p className="text-sm text-[var(--muted)]">No free slots</p>
-              )}
-            </div>
-            <button
-              type="button"
-              className="btn btn-ghost mt-4"
-              onClick={() => setConfirmingId(null)}
-            >
-              Cancel
-            </button>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

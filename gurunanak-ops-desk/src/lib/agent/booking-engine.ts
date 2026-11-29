@@ -44,129 +44,111 @@ function clinicFor(specialty: Specialty): string {
   return "General Outpatient";
 }
 
-export function runBookingTurn(opts: {
+function specialtyFromReferral(
+  condition: "diabetes" | "blood_pressure" | "other"
+): Specialty {
+  if (condition === "diabetes") return "diabetes";
+  if (condition === "blood_pressure") return "bp";
+  return "general";
+}
+
+/** Fully automated: pick best rule-scored slot and confirm in one turn. */
+export function autoBook(opts: {
   store: OpsStore;
-  message: string;
+  message?: string;
   patientId?: string;
   languageHint?: Language;
+  specialty?: Specialty;
 }): AgentTurn {
   const now = new Date().toISOString();
   const patient = opts.patientId
     ? opts.store.patients.find((p) => p.id === opts.patientId)
     : undefined;
   const language = detectLang(
-    opts.message,
+    opts.message || "",
     opts.languageHint || patient?.language || "sw"
   );
-  const specialty = detectSpecialty(opts.message);
+  const specialty =
+    opts.specialty ||
+    detectSpecialty(opts.message || "") ||
+    (patient?.conditions.some((c) => /diabetes/i.test(c))
+      ? "diabetes"
+      : patient?.conditions.some((c) => /hyperten|blood pressure/i.test(c))
+        ? "bp"
+        : "general");
   const clinic = clinicFor(specialty);
-  const toolTrace: string[] = [];
+  const toolTrace = [
+    `lookup_patient:${patient?.id || "anonymous"}`,
+    `auto_book:${clinic}:${specialty}`,
+  ];
 
-  toolTrace.push(`lookup_patient:${patient?.id || "anonymous"}`);
   const slots = getFreeSlots({
     slots: opts.store.slots,
     clinic,
     specialty,
-  }).slice(0, 3);
-  toolTrace.push(`get_free_slots:${clinic}:${specialty}:${slots.length}`);
+  });
+  toolTrace.push(`get_free_slots:${slots.length}`);
 
-  const offeredSlots = slots.map((s) => ({
-    id: s.id,
-    label: formatWhen(s.startsAt, language),
-    clinic: s.clinic,
-    doctorName: s.doctorName,
-  }));
+  const name =
+    patient?.name?.split(" ")[0] || (language === "sw" ? "ndugu" : "there");
 
-  const name = patient?.name?.split(" ")[0] || (language === "sw" ? "ndugu" : "there");
-
-  let reply: string;
   if (slots.length === 0) {
-    reply =
+    const reply =
       language === "sw"
-        ? `Samahani ${name}, kwa sasa hakuna nafasi katika ${clinic}. Naweza kukuweka kwenye orodha ya kupigiwa baadaye.`
-        : `Sorry ${name}, no free slots in ${clinic} right now. I can note a callback.`;
-  } else if (language === "sw") {
-    const lines = offeredSlots
-      .map((s, i) => `${i + 1}) ${s.label} — ${s.doctorName}`)
-      .join("\n");
-    reply = `Sawa ${name}, naona unahitaji ${clinic}. Nafasi zilizopo:\n${lines}\nChagua 1, 2 au 3 nithibitishe.`;
-  } else {
-    const lines = offeredSlots
-      .map((s, i) => `${i + 1}) ${s.label} — ${s.doctorName}`)
-      .join("\n");
-    reply = `Okay ${name}, for ${clinic} I have:\n${lines}\nReply 1, 2 or 3 to confirm.`;
+        ? `Samahani ${name}, hakuna nafasi sasa katika ${clinic}. Umewekwa kwenye orodha ya kupigiwa.`
+        : `Sorry ${name}, no slots in ${clinic} right now. You are on the callback list.`;
+    return {
+      reply,
+      language,
+      transcript: [
+        {
+          role: "caller",
+          text: opts.message || "auto booking request",
+          at: now,
+        },
+        { role: "agent", text: reply, at: now },
+      ],
+      toolTrace: [...toolTrace, "callback_queued"],
+    };
   }
+
+  const best = slots[0];
+  const when = formatWhen(best.startsAt, language);
+  const reply =
+    language === "sw"
+      ? `Sawa ${name}, tumekuwekea kiotomatiki ${best.clinic} ${when} na ${best.doctorName}. SMS ya confirmation inakuja. Karibu Guru Nanak.`
+      : `Done ${name}: auto-booked ${best.clinic} on ${when} with ${best.doctorName}. SMS confirmation on the way. Welcome to Guru Nanak.`;
+
+  toolTrace.push(`confirm_booking:auto:${best.id}`);
 
   return {
     reply,
     language,
     transcript: [
-      { role: "caller", text: opts.message, at: now },
+      {
+        role: "caller",
+        text: opts.message || "auto booking request",
+        at: now,
+      },
       { role: "agent", text: reply, at: now },
     ],
-    offeredSlots,
+    offeredSlots: [
+      {
+        id: best.id,
+        label: when,
+        clinic: best.clinic,
+        doctorName: best.doctorName,
+      },
+    ],
+    confirmed: { slotId: best.id },
     toolTrace,
   };
 }
 
-export function confirmChoice(opts: {
-  store: OpsStore;
-  choice: number;
-  offeredSlotIds: string[];
-  patientId?: string;
-  language: Language;
-  priorTranscript?: AgentTurn["transcript"];
-}): AgentTurn {
-  const now = new Date().toISOString();
-  const slotId = opts.offeredSlotIds[opts.choice - 1];
-  const slot = opts.store.slots.find((s) => s.id === slotId);
-  const patient = opts.patientId
-    ? opts.store.patients.find((p) => p.id === opts.patientId)
-    : undefined;
-  const toolTrace = [`confirm_booking:choice=${opts.choice}`];
-
-  if (!slot || slot.taken) {
-    const reply =
-      opts.language === "sw"
-        ? "Samahani, nafasi hiyo haipatikani tena. Nitakupa nyingine."
-        : "Sorry, that slot was just taken. I can offer others.";
-    return {
-      reply,
-      language: opts.language,
-      transcript: [
-        ...(opts.priorTranscript || []),
-        { role: "caller", text: String(opts.choice), at: now },
-        { role: "agent", text: reply, at: now },
-      ],
-      toolTrace,
-    };
-  }
-
-  const when = formatWhen(slot.startsAt, opts.language);
-  const name = patient?.name?.split(" ")[0] || "";
-  const reply =
-    opts.language === "sw"
-      ? `Sawa${name ? ` ${name}` : ""}, tumekuwekea ${slot.clinic} ${when} na ${slot.doctorName}. Nitakutumia SMS ya confirmation. Karibu Guru Nanak.`
-      : `Confirmed${name ? ` ${name}` : ""}: ${slot.clinic} on ${when} with ${slot.doctorName}. I'll send an SMS confirmation. Welcome to Guru Nanak.`;
-
-  return {
-    reply,
-    language: opts.language,
-    transcript: [
-      ...(opts.priorTranscript || []),
-      { role: "caller", text: String(opts.choice), at: now },
-      { role: "agent", text: reply, at: now },
-    ],
-    confirmed: { slotId: slot.id, bookingId: undefined },
-    toolTrace,
-  };
-}
-
-export function runOutreachTurn(opts: {
+export function autoBookOutreach(opts: {
   store: OpsStore;
   referralId: string;
 }): AgentTurn {
-  const now = new Date().toISOString();
   const referral = opts.store.referrals.find((r) => r.id === opts.referralId);
   if (!referral) {
     return {
@@ -176,45 +158,42 @@ export function runOutreachTurn(opts: {
       toolTrace: ["list_outreach_queue:miss"],
     };
   }
-  const language = referral.language;
-  const specialty =
-    referral.condition === "diabetes"
-      ? "diabetes"
-      : referral.condition === "blood_pressure"
-        ? "bp"
-        : "general";
-  const clinic =
-    specialty === "diabetes"
-      ? "Diabetes Clinic"
-      : specialty === "bp"
-        ? "Blood Pressure Clinic"
-        : "General Outpatient";
-  const slots = getFreeSlots({
-    slots: opts.store.slots,
-    clinic,
+
+  const specialty = specialtyFromReferral(referral.condition);
+  const turn = autoBook({
+    store: opts.store,
+    patientId: referral.patientId,
+    languageHint: referral.language,
     specialty,
-  }).slice(0, 2);
+    message:
+      referral.language === "sw"
+        ? `Rufaa ya kambi ${referral.condition}`
+        : `Camp referral ${referral.condition}`,
+  });
 
-  const offeredSlots = slots.map((s) => ({
-    id: s.id,
-    label: formatWhen(s.startsAt, language),
-    clinic: s.clinic,
-    doctorName: s.doctorName,
-  }));
+  if (!turn.confirmed) {
+    return {
+      ...turn,
+      toolTrace: [
+        `list_outreach_queue:${referral.id}`,
+        ...turn.toolTrace,
+        "outreach:no_slot",
+      ],
+    };
+  }
 
+  const when = turn.offeredSlots?.[0]?.label || "";
   const reply =
-    language === "sw"
-      ? `Habari ${referral.patientName.split(" ")[0]}, ninakupigia kutoka Hospitali ya Guru Nanak kuhusu rufaa ya kambi ya ${referral.condition === "diabetes" ? "sukari" : "presha"}. Tuna nafasi: ${offeredSlots.map((s, i) => `${i + 1}) ${s.label}`).join(", ") || "tutakupigia tena"}. Unaweza kuja?`
-      : `Hello ${referral.patientName.split(" ")[0]}, calling from Guru Nanak about your camp ${referral.condition.replace("_", " ")} referral. Available: ${offeredSlots.map((s, i) => `${i + 1}) ${s.label}`).join(", ") || "we'll call again"}. Can you come in?`;
+    referral.language === "sw"
+      ? `Habari ${referral.patientName.split(" ")[0]}, ninakupigia kutoka Guru Nanak kuhusu rufaa ya kambi. Tumekuwekea miadi ${when}. Tutakutumia SMS. Asante.`
+      : `Hello ${referral.patientName.split(" ")[0]}, calling from Guru Nanak about your camp referral. You are booked for ${when}. SMS follows. Thank you.`;
 
   return {
+    ...turn,
     reply,
-    language,
-    transcript: [{ role: "agent", text: reply, at: now }],
-    offeredSlots,
-    toolTrace: [
-      `list_outreach_queue:${referral.id}`,
-      `get_free_slots:${slots.length}`,
+    transcript: [
+      { role: "agent", text: reply, at: new Date().toISOString() },
     ],
+    toolTrace: [`list_outreach_queue:${referral.id}`, ...turn.toolTrace],
   };
 }
