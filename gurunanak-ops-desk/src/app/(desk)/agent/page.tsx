@@ -9,13 +9,32 @@ type Turn = {
   transcript: { role: "agent" | "caller"; text: string; at: string }[];
   confirmed?: { bookingId?: string; slotId: string };
   toolTrace: string[];
+  coordinator?: string;
 };
+
+function recordChunk(stream: MediaStream, ms: number): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    const chunks: BlobPart[] = [];
+    const rec = new MediaRecorder(stream);
+    rec.ondataavailable = (e) => {
+      if (e.data.size) chunks.push(e.data);
+    };
+    rec.onerror = () => reject(new Error("record failed"));
+    rec.onstop = () =>
+      resolve(new Blob(chunks, { type: rec.mimeType || "audio/webm" }));
+    rec.start();
+    setTimeout(() => {
+      if (rec.state !== "inactive") rec.stop();
+    }, ms);
+  });
+}
 
 export default function AgentPage() {
   const { store, refresh } = useOpsDb();
   const [busy, setBusy] = useState(false);
   const [turn, setTurn] = useState<Turn | null>(null);
   const [live, setLive] = useState(false);
+  const [heard, setHeard] = useState<string | null>(null);
   const mediaRef = useRef<MediaStream | null>(null);
 
   const oldest = useMemo(() => {
@@ -69,14 +88,34 @@ export default function AgentPage() {
     return data;
   }
 
+  /** Mic → Paza → coordinate → book → Azure speak */
   async function runCall() {
     if (!oldest) return;
     setBusy(true);
+    setHeard(null);
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       mediaRef.current = stream;
       setLive(true);
-      await book("auto_outreach", { referralId: oldest.id });
+
+      const blob = await recordChunk(stream, 4000);
+      const form = new FormData();
+      form.append("audio", blob, "caller.webm");
+
+      let spokenText = "";
+      const asr = await fetch("/api/asr/paza", { method: "POST", body: form });
+      const asrData = await asr.json();
+      if (asrData.ok && asrData.transcript) {
+        spokenText = String(asrData.transcript);
+        setHeard(spokenText);
+      } else {
+        setHeard(asrData.message || asrData.error || "Paza: no transcript");
+      }
+
+      await book("auto_outreach", {
+        referralId: oldest.id,
+        spokenText: spokenText || undefined,
+      });
     } catch {
       await book("auto_outreach_next");
     } finally {
@@ -115,6 +154,9 @@ export default function AgentPage() {
           <p className="mt-1 font-semibold">
             {oldest ? `${oldest.patientName} · ${oldest.condition}` : "—"}
           </p>
+          <p className="mt-1 text-xs text-[var(--muted)]">
+            Call + book: listen 4s (Paza) → book → speak (Azure)
+          </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <button
               type="button"
@@ -122,7 +164,7 @@ export default function AgentPage() {
               disabled={busy || !oldest || live}
               onClick={() => void runCall()}
             >
-              Call + book
+              {busy ? "…" : "Call + book"}
             </button>
             {live && (
               <button type="button" className="btn btn-danger" onClick={endCall}>
@@ -130,6 +172,11 @@ export default function AgentPage() {
               </button>
             )}
           </div>
+          {heard && (
+            <p className="mt-2 text-sm text-[var(--teal-deep)]">
+              Paza heard: {heard}
+            </p>
+          )}
         </div>
       </div>
 

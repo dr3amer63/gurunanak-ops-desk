@@ -2,20 +2,34 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Exact tokens from gurunanakhospital.co.ke/css/style.css */
 :root {
-  --ink: #14201c;
-  --muted: #5a6b64;
-  --paper: #f3f7f5;
-  --paper-2: #e7efeb;
-  --teal: #0b5f5a;
-  --teal-deep: #084844;
-  --mint: #c8e6df;
+  --theme-color: #0621b4;
+  --theme-color2: #f4cf16;
+  --theme-bg-light: #f2f3f5;
+  --body-text-color: #757f95;
+  --color-dark: #19232b;
+  --footer-bg: #012758;
+  --footer-bg2: #0621b4;
+  --box-shadow: 0 0 40px 5px rgb(0 0 0 / 5%);
+
+  /* Ops desk aliases (existing components) */
+  --ink: var(--color-dark);
+  --muted: var(--body-text-color);
+  --paper: var(--theme-bg-light);
+  --paper-2: #e8eaef;
+  --teal: var(--theme-color);
+  --teal-deep: #041890;
+  --mint: #e8ecfb;
+  --gold: var(--theme-color2);
+  --blue-bright: #1f66fb;
   --amber: #c47a12;
   --coral: #c44536;
   --ok: #1f7a4d;
-  --line: #c9d6d1;
+  --line: rgba(0, 0, 0, 0.08);
   --card: #ffffff;
-  --shadow: 0 18px 40px rgba(8, 40, 36, 0.08);
+  --tint: #eef1fb;
+  --shadow: var(--box-shadow);
 }
 
 html,
@@ -24,19 +38,17 @@ body {
 }
 
 body {
-  color: var(--ink);
-  background:
-    radial-gradient(ellipse 80% 50% at 10% -10%, #d7ebe6 0%, transparent 55%),
-    radial-gradient(ellipse 60% 40% at 100% 0%, #efe6d8 0%, transparent 45%),
-    linear-gradient(180deg, #f7faf8 0%, var(--paper) 40%, #eef4f1 100%);
-  font-family: var(--font-body), system-ui, sans-serif;
+  color: var(--color-dark);
+  background: #ffffff;
+  font-family: var(--font-body), Roboto, sans-serif;
 }
 
 h1,
 h2,
 h3,
 .brand-font {
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), Yantramanav, sans-serif;
+  letter-spacing: -0.01em;
 }
 
 @keyframes rise-in {
@@ -73,7 +85,7 @@ h3,
 }
 
 .desk-shell {
-  max-width: 1180px;
+  max-width: 1200px;
   margin: 0 auto;
   padding: 1.25rem 1.25rem 3rem;
 }
@@ -81,7 +93,7 @@ h3,
 .panel {
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: 12px;
   box-shadow: var(--shadow);
 }
 
@@ -100,12 +112,14 @@ h3,
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.35rem;
-  border-radius: 10px;
-  padding: 0.45rem 0.8rem;
+  gap: 0.4rem;
+  border-radius: 5px;
+  padding: 0.5rem 0.9rem;
   font-size: 0.85rem;
   font-weight: 600;
-  transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition: background 0.25s ease, color 0.25s ease, transform 0.15s ease;
 }
 
 .btn:hover {
@@ -116,47 +130,57 @@ h3,
   transform: translateY(0);
 }
 
+/* Hospital signature CTA: yellow + blue text */
 .btn-primary {
-  background: var(--teal);
-  color: white;
+  background: var(--theme-color2);
+  color: var(--theme-color);
+  box-shadow: var(--box-shadow);
 }
 
 .btn-primary:hover {
-  background: var(--teal-deep);
+  background: var(--theme-color);
+  color: #ffffff;
 }
 
 .btn-ghost {
-  background: var(--paper-2);
-  color: var(--ink);
+  background: var(--theme-bg-light);
+  color: var(--color-dark);
+  text-transform: none;
+  letter-spacing: 0;
 }
 
 .btn-ghost:hover {
   background: var(--mint);
+  color: var(--theme-color);
 }
 
 .btn-warn {
   background: #fff1df;
   color: #8a5200;
+  text-transform: none;
+  letter-spacing: 0;
 }
 
 .btn-danger {
   background: #fde8e5;
   color: var(--coral);
+  text-transform: none;
+  letter-spacing: 0;
 }
 
 .input {
   width: 100%;
   border: 1px solid var(--line);
   background: white;
-  border-radius: 10px;
+  border-radius: 5px;
   padding: 0.55rem 0.75rem;
   font-size: 0.9rem;
   outline: none;
 }
 
 .input:focus {
-  border-color: var(--teal);
-  box-shadow: 0 0 0 3px rgba(11, 95, 90, 0.12);
+  border-color: var(--theme-color);
+  box-shadow: 0 0 0 3px rgba(6, 33, 180, 0.14);
 }
 
 .table-wrap {
@@ -182,7 +206,7 @@ table.data th {
 
 table.data td {
   padding: 0.85rem 0.75rem;
-  border-bottom: 1px solid #e8efec;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
   vertical-align: top;
 }
 
@@ -190,38 +214,143 @@ table.data tr:last-child td {
   border-bottom: none;
 }
 
-/* ---------- Landing page ---------- */
-
 html {
   scroll-behavior: smooth;
 }
 
 .landing-wrap {
-  max-width: 1180px;
+  max-width: 1200px;
   margin: 0 auto;
   padding-left: 1.25rem;
   padding-right: 1.25rem;
 }
 
 .btn-lg {
-  padding: 0.8rem 1.3rem;
-  font-size: 1rem;
-  border-radius: 12px;
+  padding: 0.9rem 1.35rem;
+  font-size: 0.92rem;
+  border-radius: 5px;
 }
 
-.hero-underline {
-  background-image: linear-gradient(transparent 62%, var(--mint) 62%);
-  padding: 0 0.1em;
+/* Hospital top bar */
+.site-topbar {
+  background: var(--theme-color);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 500;
 }
 
-.hero-glow {
-  position: absolute;
-  inset: -12% -8% -12% -8%;
+.site-topbar a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.site-topbar a:hover {
+  color: var(--theme-color2);
+}
+
+.site-topbar .accent {
+  color: var(--theme-color2);
+}
+
+/* White hospital navbar */
+.site-navbar {
+  background: #ffffff;
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 2px 18px rgba(0, 0, 0, 0.04);
+}
+
+.brand-logo {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.brand-logo img {
+  height: 52px;
+  width: auto;
+  display: block;
+}
+
+.brand-logo-sm img {
+  height: 42px;
+}
+
+/* Full-bleed hospital hero */
+.hospital-hero {
+  position: relative;
+  min-height: min(72vh, 640px);
+  display: flex;
+  align-items: center;
   background:
-    radial-gradient(circle at 30% 30%, rgba(11, 95, 90, 0.22), transparent 60%),
-    radial-gradient(circle at 80% 80%, rgba(196, 122, 18, 0.16), transparent 55%);
-  filter: blur(30px);
-  z-index: 0;
+    linear-gradient(90deg, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.42) 55%, rgba(6, 33, 180, 0.35) 100%),
+    url("/hero-reception.jpg") center / cover no-repeat;
+  color: #ffffff;
+}
+
+.hospital-hero .hero-kicker {
+  display: inline-block;
+  color: var(--theme-color2);
+  font-family: var(--font-display), Yantramanav, sans-serif;
+  font-size: clamp(0.95rem, 1.6vw, 1.25rem);
+  font-weight: 800;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  border-bottom: 3px solid var(--theme-color2);
+  padding-bottom: 0.2rem;
+  margin-bottom: 1rem;
+}
+
+.hospital-hero h1 {
+  color: #ffffff;
+  font-size: clamp(2.2rem, 5vw, 3.4rem);
+  font-weight: 800;
+  line-height: 1.12;
+  text-transform: capitalize;
+  margin: 0.4rem 0 1rem;
+}
+
+.hospital-hero h1 span {
+  color: var(--theme-color2);
+}
+
+.hospital-hero p {
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 1.1rem;
+  line-height: 1.7;
+  max-width: 36rem;
+}
+
+.section-kicker {
+  color: var(--theme-color);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.section-kicker.gold {
+  color: var(--theme-color2);
+}
+
+.site-footer {
+  background: linear-gradient(180deg, var(--footer-bg) 0%, var(--footer-bg2) 100%);
+  color: #f5faff;
+}
+
+.site-footer a {
+  color: #f5faff;
+  text-decoration: none;
+}
+
+.site-footer a:hover {
+  color: var(--theme-color2);
+}
+
+.cta-band {
+  background:
+    radial-gradient(ellipse 60% 80% at 100% 0%, rgba(244, 207, 22, 0.22), transparent 60%),
+    linear-gradient(135deg, var(--theme-color) 0%, var(--footer-bg) 100%);
+  box-shadow: var(--shadow);
 }
 
 @keyframes float {
@@ -236,13 +365,6 @@ html {
 
 .float-card {
   animation: float 5s ease-in-out infinite;
-}
-
-.cta-band {
-  background:
-    radial-gradient(ellipse 60% 80% at 100% 0%, rgba(200, 230, 223, 0.25), transparent 60%),
-    linear-gradient(135deg, var(--teal) 0%, var(--teal-deep) 100%);
-  box-shadow: var(--shadow);
 }
 
 @media (prefers-reduced-motion: reduce) {

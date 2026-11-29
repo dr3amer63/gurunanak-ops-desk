@@ -18,26 +18,29 @@ Open http://localhost:3000 → Desk → **Agent**
 
 Nothing else required for auto-book + browser call + floor/line/brief/DB.
 
-## Better Kiswahili voice (optional)
+## Voice stack (recommended)
 
-`.env.local`:
+`.env.local` at **project root** (not `src/`):
 
 ```env
 AZURE_SPEECH_KEY=...
-AZURE_SPEECH_REGION=eastus
+AZURE_SPEECH_REGION=southafricanorth
+HF_TOKEN=hf_...
 ```
 
-Without it, browser speech still talks.
+**Call + book flow:** mic 4s → **Paza** (hear) → **rules coordinator** (book) → **Azure** (speak).
 
-## Hear caller audio with Paza (optional)
+Optional LLM (freer understanding of what was said):
 
 ```env
-HF_TOKEN=...
+OPENAI_API_KEY=...
 ```
+
+Without OpenAI, rules still coordinate booking (sukari/presha/clinic keywords).
 
 ## Real phone dial later (optional)
 
-Africa’s Talking or Twilio — see `AT_SETUP.md`. Not needed for the hackathon demo path.
+Africa’s Talking / Twilio — see `AT_SETUP.md`.
 
 ## Demo flow
 

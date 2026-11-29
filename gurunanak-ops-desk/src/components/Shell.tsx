@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { BrandMark } from "@/components/BrandMark";
 import { useOpsDb } from "@/lib/db/client";
 
 const links = [
@@ -18,34 +19,50 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const { lang, setLang, resetDemo } = useOpsDb();
 
   return (
-    <div className="desk-shell">
-      <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <Link href="/dashboard" className="brand-font text-3xl text-[var(--teal-deep)]">
-          Guru Nanak
-        </Link>
-        <nav className="flex flex-wrap gap-1.5">
-          {links.map((l) => (
-            <Link
-              key={l.href}
-              href={l.href}
-              className={`btn ${pathname === l.href ? "btn-primary" : "btn-ghost"}`}
+    <div className="min-h-screen bg-[var(--theme-bg-light)]">
+      <div className="site-topbar">
+        <div className="desk-shell flex flex-wrap items-center justify-between gap-2 !py-2.5 !pb-2.5">
+          <a href="https://gurunanakhospital.co.ke/" target="_blank" rel="noreferrer">
+            <span className="accent">●</span> Pangani, Muranga Road
+          </a>
+          <div className="flex flex-wrap gap-4">
+            <a href="tel:+254709157000">
+              <span className="accent">●</span> 0709 157 000 / 0722 023 884
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div className="site-navbar">
+        <div className="desk-shell flex flex-wrap items-center justify-between gap-3 !py-3 !pb-3">
+          <BrandMark href="/dashboard" size="sm" />
+          <nav className="flex flex-wrap items-center gap-1.5">
+            {links.map((l) => (
+              <Link
+                key={l.href}
+                href={l.href}
+                className={`btn ${pathname === l.href ? "btn-primary" : "btn-ghost"}`}
+              >
+                {l.label}
+              </Link>
+            ))}
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={() => setLang(lang === "en" ? "sw" : "en")}
             >
-              {l.label}
-            </Link>
-          ))}
-          <button
-            type="button"
-            className="btn btn-ghost"
-            onClick={() => setLang(lang === "en" ? "sw" : "en")}
-          >
-            {lang === "en" ? "SW" : "EN"}
-          </button>
-          <button type="button" className="btn btn-ghost" onClick={() => void resetDemo()}>
-            Reset
-          </button>
-        </nav>
-      </header>
-      <main>{children}</main>
+              {lang === "en" ? "SW" : "EN"}
+            </button>
+            <button type="button" className="btn btn-ghost" onClick={() => void resetDemo()}>
+              Reset
+            </button>
+          </nav>
+        </div>
+      </div>
+
+      <div className="desk-shell !pt-5">
+        <main>{children}</main>
+      </div>
     </div>
   );
 }

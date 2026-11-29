@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { autoBook, autoBookOutreach } from "@/lib/agent/booking-engine";
+import { coordinateBooking } from "@/lib/agent/coordinate";
 import { readStore, updateStore } from "@/lib/db/store";
 import type { Language, OpsStore } from "@/lib/db/types";
 
@@ -205,19 +206,36 @@ export async function POST(req: Request) {
 
   if (mode === "auto_outreach") {
     const store = readStore();
-    const turn = autoBookOutreach({
-      store,
-      referralId: body.referralId,
-    });
+    const referral = store.referrals.find((r) => r.id === body.referralId);
+    const turn = body.spokenText
+      ? await coordinateBooking({
+          store,
+          spokenText: body.spokenText,
+          referralId: body.referralId,
+          patientId: referral?.patientId,
+          languageHint: referral?.language,
+        })
+      : autoBookOutreach({ store, referralId: body.referralId });
+
     if (turn.confirmed?.slotId) {
-      const referral = store.referrals.find((r) => r.id === body.referralId);
       const updated = updateStore((s) =>
         applyConfirmedBooking(s, {
           slotId: turn.confirmed!.slotId,
           patientId: referral?.patientId,
           language: turn.language,
           purpose: "outreach",
-          transcript: turn.transcript,
+          transcript: [
+            ...(body.spokenText
+              ? [
+                  {
+                    role: "caller" as const,
+                    text: String(body.spokenText),
+                    at: new Date().toISOString(),
+                  },
+                ]
+              : []),
+            ...turn.transcript,
+          ],
           referralId: body.referralId,
           reply: turn.reply,
         })
@@ -228,12 +246,11 @@ export async function POST(req: Request) {
   }
 
   const store = readStore();
-  const turn = autoBook({
+  const turn = await coordinateBooking({
     store,
-    message: body.message || "",
+    spokenText: body.spokenText || body.message || "",
     patientId: body.patientId,
     languageHint: body.language,
-    specialty: body.specialty,
   });
 
   if (turn.confirmed?.slotId) {
@@ -243,7 +260,18 @@ export async function POST(req: Request) {
         patientId: body.patientId,
         language: turn.language,
         purpose: "booking",
-        transcript: turn.transcript,
+        transcript: [
+          ...(body.spokenText
+            ? [
+                {
+                  role: "caller" as const,
+                  text: String(body.spokenText),
+                  at: new Date().toISOString(),
+                },
+              ]
+            : []),
+          ...turn.transcript,
+        ],
         reply: turn.reply,
       })
     );

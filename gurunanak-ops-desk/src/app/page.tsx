@@ -1,18 +1,16 @@
 import Link from "next/link";
+import { BrandMark } from "@/components/BrandMark";
 
 const problems = [
   {
-    emoji: "📞",
     title: "Booking requests slip away",
-    body: "A patient calls, sends a WhatsApp or books online — then nobody calls back. The request lives on a sticky note or in one person's phone.",
+    body: "A patient calls, WhatsApps, or books online — then nobody calls back. The request lives on a sticky note or in one person's phone.",
   },
   {
-    emoji: "🏕️",
     title: "Camp patients get lost",
-    body: "Our diabetes and blood pressure camps find people who need care. But after the camp, many never make it to the clinic.",
+    body: "Diabetes and blood pressure camps find people who need care. After the camp, many never make it to the clinic.",
   },
   {
-    emoji: "🧪",
     title: "“Where is my result?”",
     body: "Reception can't easily see if a test is still in the lab, ready, or stuck — so patients wait, call again, or give up.",
   },
@@ -23,22 +21,22 @@ const features = [
     href: "/bookings",
     tag: "Bookings",
     title: "One inbox for every booking",
-    body: "Phone, online and WhatsApp requests land in one list. Staff see the free slots, confirm in one click, and the patient gets an SMS in English or Kiswahili.",
-    points: ["See free doctor slots", "Confirm, propose a time, or call back", "Ready-to-send SMS message"],
+    body: "Phone, online and WhatsApp requests land in one list. Staff see free slots, confirm in one click, and the patient gets an SMS in English or Kiswahili.",
+    points: ["See free doctor slots", "Confirm, propose a time, or call back", "Ready-to-send SMS"],
   },
   {
     href: "/camps",
     tag: "Camp follow-up",
     title: "From camp to clinic",
-    body: "Every camp referral is tracked step by step — referred, contacted, booked, attended. The most urgent patients always show at the top.",
+    body: "Every camp referral is tracked — referred, contacted, booked, attended. Urgent patients always show at the top.",
     points: ["Critical cases first", "Spot who missed their visit", "Rebook with one tap"],
   },
   {
     href: "/results",
     tag: "Results",
     title: "Find any result in seconds",
-    body: "Search by name, phone number or receipt. See exactly where the test is, and get a warning if it is taking too long or has gone missing.",
-    points: ["Simple step-by-step timeline", "Delayed & missing flags", "Clear answer for the patient"],
+    body: "Search by name, phone or receipt. See exactly where the test is, and get a warning if it is delayed or missing.",
+    points: ["Step-by-step timeline", "Delayed & missing flags", "Clear answer for the patient"],
   },
 ];
 
@@ -58,83 +56,140 @@ const audiences = [
 
 export default function LandingPage() {
   return (
-    <div className="overflow-hidden">
-      {/* Top bar */}
-      <header className="landing-wrap flex items-center justify-between py-5">
-        <Link href="/" className="brand-font text-2xl text-[var(--teal-deep)]">
-          Guru Nanak <span className="text-[var(--muted)]">Ops Desk</span>
-        </Link>
-        <nav className="flex items-center gap-2">
-          <a href="#how" className="btn btn-ghost hidden sm:inline-flex">
-            How it works
+    <div className="overflow-hidden bg-white">
+      {/* Hospital header-top */}
+      <div className="site-topbar">
+        <div className="landing-wrap flex flex-wrap items-center justify-between gap-2 py-2.5">
+          <a href="https://gurunanakhospital.co.ke/" target="_blank" rel="noreferrer">
+            <span className="accent">●</span> Pangani, Muranga Road
           </a>
-          <Link href="/dashboard" className="btn btn-primary">
-            Open the desk →
-          </Link>
-        </nav>
-      </header>
-
-      {/* Hero */}
-      <section className="landing-wrap grid items-center gap-12 pb-20 pt-10 lg:grid-cols-[1.05fr_1fr] lg:pt-16">
-        <div className="animate-rise">
-          <span className="pill bg-[var(--mint)] text-[var(--teal-deep)]">
-            For the front desk & outreach team at Guru Nanak Hospital
-          </span>
-          <h1 className="mt-5 text-4xl leading-[1.08] tracking-tight text-[var(--ink)] sm:text-5xl lg:text-6xl">
-            Every patient request,{" "}
-            <span className="hero-underline text-[var(--teal)]">looked after</span>{" "}
-            until it&apos;s done.
-          </h1>
-          <p className="mt-6 max-w-xl text-lg text-[var(--muted)]">
-            Ops Desk is one simple board where staff see every booking request, every
-            health-camp referral and every lab result — and what needs to happen next.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/dashboard" className="btn btn-primary btn-lg">
-              Try the live demo
-            </Link>
-            <a href="#how" className="btn btn-ghost btn-lg">
-              See how it works
+          <div className="flex flex-wrap items-center gap-4">
+            <a href="https://gurunanakhospital.co.ke/" target="_blank" rel="noreferrer">
+              Privacy Policy
+            </a>
+            <a href="tel:+254709157000">
+              <span className="accent">●</span> 0709 157 000 / 0722 023 884
             </a>
           </div>
-          <p className="mt-5 text-sm text-[var(--muted)]">
-            🇰🇪 Works in English and Kiswahili · No training manual needed
-          </p>
         </div>
+      </div>
 
-        <HeroMockup />
+      {/* Hospital navbar */}
+      <header className="site-navbar sticky top-0 z-40">
+        <div className="landing-wrap flex items-center justify-between gap-4 py-3">
+          <BrandMark href="/" />
+          <nav className="flex items-center gap-2">
+            <a href="#how" className="btn btn-ghost hidden sm:inline-flex">
+              How it works
+            </a>
+            <a href="#about" className="btn btn-ghost hidden md:inline-flex">
+              About Ops Desk
+            </a>
+            <Link href="/dashboard" className="btn btn-primary">
+              Open desk
+            </Link>
+          </nav>
+        </div>
+      </header>
+
+      {/* Full-bleed hero — same pattern as gurunanakhospital.co.ke */}
+      <section className="hospital-hero">
+        <div className="landing-wrap w-full py-20 sm:py-28">
+          <div className="max-w-2xl animate-rise">
+            <p className="hero-kicker">Ops Desk</p>
+            <h1>
+              Every patient request, <span>looked after</span>
+            </h1>
+            <p>
+              Built for Guru Nanak Hospital&apos;s front desk and outreach team — one board for
+              bookings, camp referrals and lab results, until each request is done.
+            </p>
+            <div className="mt-9 flex flex-wrap gap-3">
+              <Link href="/dashboard" className="btn btn-primary btn-lg">
+                Try the live demo
+              </Link>
+              <a href="#how" className="btn btn-lg bg-white text-[var(--color-dark)] hover:bg-[var(--theme-color)] hover:text-white">
+                How it works
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* About-style strip */}
+      <section id="about" className="scroll-mt-24 bg-white py-16 sm:py-20">
+        <div className="landing-wrap grid items-center gap-10 lg:grid-cols-2">
+          <div>
+            <p className="section-kicker">About Ops Desk</p>
+            <h2 className="mt-3 text-3xl text-[var(--color-dark)] sm:text-4xl">
+              Compassionate care needs a calm desk
+            </h2>
+            <p className="mt-4 text-lg leading-relaxed text-[var(--body-text-color)]">
+              Guru Nanak Ramgarhia Sikh Hospital is a Level 4 hospital at Pangani. Ops Desk helps
+              reception and outreach keep every booking, camp referral and result visible — the same
+              spirit of excellence, trust and transparency patients already know from our hospital.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-5">
+              <div className="flex items-center gap-3">
+                <span
+                  className="grid h-12 w-12 place-items-center rounded-full bg-[var(--theme-color)] text-white shadow-[-5px_5px_0_rgba(6,33,180,0.12)]"
+                  aria-hidden
+                >
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1.1-.2 1.2.4 2.5.6 3.8.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.6.6 3.8.1.4 0 .8-.3 1.1L6.6 10.8z" />
+                  </svg>
+                </span>
+                <div>
+                  <p className="text-sm font-medium text-[var(--theme-color2)]">Call Now</p>
+                  <a href="tel:+254709157000" className="text-lg font-bold text-[var(--theme-color)]">
+                    +254 709 157 000
+                  </a>
+                </div>
+              </div>
+              <Link href="/dashboard" className="btn btn-primary">
+                Open the desk
+              </Link>
+            </div>
+          </div>
+          <HeroMockup />
+        </div>
       </section>
 
       {/* Problem */}
-      <section className="bg-white/60 py-20">
+      <section className="bg-[var(--theme-bg-light)] py-16 sm:py-20">
         <div className="landing-wrap">
-          <SectionHead
-            eyebrow="The problem"
-            title="Three places patients slip through the cracks"
-            sub="Not because staff don't care — because the information is scattered across phones, notebooks and different desks."
-          />
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="section-kicker">The challenge</p>
+            <h2 className="mt-3 text-3xl sm:text-4xl">Three places patients slip through</h2>
+            <p className="mt-4 text-lg text-[var(--body-text-color)]">
+              Not because staff don&apos;t care — because information is scattered across phones,
+              notebooks and different desks.
+            </p>
+          </div>
           <div className="mt-12 grid gap-5 md:grid-cols-3">
-            {problems.map((p) => (
+            {problems.map((p, i) => (
               <div key={p.title} className="panel p-6">
-                <div className="grid h-12 w-12 place-items-center rounded-2xl bg-[var(--paper-2)] text-2xl">
-                  {p.emoji}
-                </div>
-                <h3 className="mt-4 text-xl">{p.title}</h3>
-                <p className="mt-2 text-[var(--muted)]">{p.body}</p>
+                <span className="brand-font grid h-11 w-11 place-items-center rounded-full bg-[var(--theme-color2)] text-lg font-bold text-[var(--theme-color)]">
+                  0{i + 1}
+                </span>
+                <h3 className="mt-4 text-xl text-[var(--color-dark)]">{p.title}</h3>
+                <p className="mt-2 text-[var(--body-text-color)]">{p.body}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Solution */}
-      <section className="py-20">
+      {/* Solution pillars */}
+      <section className="bg-white py-16 sm:py-20">
         <div className="landing-wrap">
-          <SectionHead
-            eyebrow="The solution"
-            title="One shared board. Three simple tools."
-            sub="Each tool answers one question staff hear every day."
-          />
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="section-kicker">Our services for the desk</p>
+            <h2 className="mt-3 text-3xl sm:text-4xl">One shared board. Three tools.</h2>
+            <p className="mt-4 text-lg text-[var(--body-text-color)]">
+              Each tool answers one question staff hear every day.
+            </p>
+          </div>
           <div className="mt-12 grid gap-6 lg:grid-cols-3">
             {features.map((f, i) => (
               <Link
@@ -143,22 +198,22 @@ export default function LandingPage() {
                 className="panel group flex flex-col p-7 transition hover:-translate-y-1"
               >
                 <div className="flex items-center justify-between">
-                  <span className="pill bg-[var(--mint)] text-[var(--teal-deep)]">{f.tag}</span>
+                  <span className="pill bg-[var(--mint)] text-[var(--theme-color)]">{f.tag}</span>
                   <span className="brand-font text-4xl text-[var(--line)]">0{i + 1}</span>
                 </div>
-                <h3 className="mt-5 text-2xl">{f.title}</h3>
-                <p className="mt-3 text-[var(--muted)]">{f.body}</p>
+                <h3 className="mt-5 text-2xl text-[var(--color-dark)]">{f.title}</h3>
+                <p className="mt-3 text-[var(--body-text-color)]">{f.body}</p>
                 <ul className="mt-5 space-y-2">
                   {f.points.map((pt) => (
-                    <li key={pt} className="flex items-start gap-2 text-sm font-medium">
-                      <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[var(--teal)] text-[10px] text-white">
+                    <li key={pt} className="flex items-start gap-2 text-sm font-medium text-[var(--color-dark)]">
+                      <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[var(--theme-color)] text-[10px] text-white">
                         ✓
                       </span>
                       {pt}
                     </li>
                   ))}
                 </ul>
-                <span className="mt-auto pt-6 text-sm font-semibold text-[var(--teal)] group-hover:underline">
+                <span className="mt-auto pt-6 text-sm font-semibold uppercase tracking-wide text-[var(--theme-color)] group-hover:underline">
                   Open {f.tag.toLowerCase()} →
                 </span>
               </Link>
@@ -168,17 +223,16 @@ export default function LandingPage() {
       </section>
 
       {/* How it works */}
-      <section id="how" className="scroll-mt-6 bg-[var(--teal-deep)] py-20 text-white">
+      <section id="how" className="scroll-mt-24 bg-[var(--theme-color)] py-16 text-white sm:py-20">
         <div className="landing-wrap">
-          <SectionHead
-            dark
-            eyebrow="How it works"
-            title="From “hello” to “all done” in four steps"
-          />
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="section-kicker gold">How it works</p>
+            <h2 className="mt-3 text-3xl sm:text-4xl">From hello to all done</h2>
+          </div>
           <ol className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {steps.map((s) => (
-              <li key={s.n} className="rounded-2xl border border-white/15 bg-white/5 p-6">
-                <span className="brand-font grid h-11 w-11 place-items-center rounded-full bg-[var(--mint)] text-xl text-[var(--teal-deep)]">
+              <li key={s.n} className="rounded-xl border border-white/15 bg-white/5 p-6">
+                <span className="brand-font grid h-11 w-11 place-items-center rounded-full bg-[var(--theme-color2)] text-xl font-bold text-[var(--theme-color)]">
                   {s.n}
                 </span>
                 <h3 className="mt-4 text-xl">{s.title}</h3>
@@ -190,15 +244,15 @@ export default function LandingPage() {
       </section>
 
       {/* Language */}
-      <section className="py-20">
+      <section className="bg-white py-16 sm:py-20">
         <div className="landing-wrap grid items-center gap-12 lg:grid-cols-2">
           <div>
-            <SectionHead
-              left
-              eyebrow="Speaks your patients' language"
-              title="English or Kiswahili — with one tap"
-              sub="Staff can switch the whole desk between English and Kiswahili, and every patient message is ready in the language the patient prefers."
-            />
+            <p className="section-kicker">Patient communication</p>
+            <h2 className="mt-3 text-3xl sm:text-4xl">English or Kiswahili — one tap</h2>
+            <p className="mt-4 text-lg text-[var(--body-text-color)]">
+              Staff can switch the whole desk between English and Kiswahili, and every patient
+              message is ready in the language the patient prefers.
+            </p>
           </div>
           <div className="space-y-4">
             <SmsBubble
@@ -215,14 +269,17 @@ export default function LandingPage() {
       </section>
 
       {/* Who it helps */}
-      <section className="bg-white/60 py-20">
+      <section className="bg-[var(--theme-bg-light)] py-16 sm:py-20">
         <div className="landing-wrap">
-          <SectionHead eyebrow="Who it helps" title="Easier days for everyone" />
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="section-kicker">Who it helps</p>
+            <h2 className="mt-3 text-3xl sm:text-4xl">Quality support for every role</h2>
+          </div>
           <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {audiences.map((a) => (
               <div key={a.title} className="panel p-6">
-                <h3 className="text-xl text-[var(--teal-deep)]">{a.title}</h3>
-                <p className="mt-2 text-[var(--muted)]">{a.body}</p>
+                <h3 className="text-xl text-[var(--theme-color)]">{a.title}</h3>
+                <p className="mt-2 text-[var(--body-text-color)]">{a.body}</p>
               </div>
             ))}
           </div>
@@ -230,65 +287,77 @@ export default function LandingPage() {
       </section>
 
       {/* CTA */}
-      <section className="py-20">
+      <section className="bg-white py-16 sm:py-20">
         <div className="landing-wrap">
-          <div className="cta-band rounded-[28px] px-8 py-14 text-center text-white sm:px-14">
+          <div className="cta-band rounded-[20px] px-8 py-14 text-center text-white sm:px-14">
             <h2 className="text-3xl sm:text-4xl">See it for yourself</h2>
             <p className="mx-auto mt-3 max-w-xl text-white/80">
-              The demo is loaded with sample patients. Click around, confirm a booking,
-              follow up a camp referral — nothing you do affects real data.
+              The demo is loaded with sample patients. Confirm a booking, follow up a camp referral —
+              nothing you do affects real hospital data.
             </p>
-            <Link
-              href="/dashboard"
-              className="btn btn-lg mt-8 bg-white text-[var(--teal-deep)] hover:bg-[var(--mint)]"
-            >
-              Open the Ops Desk →
+            <Link href="/dashboard" className="btn btn-primary btn-lg mt-8">
+              Open the Ops Desk
             </Link>
           </div>
         </div>
       </section>
 
-      <footer className="landing-wrap flex flex-wrap items-center justify-between gap-3 border-t border-[var(--line)] py-8 text-sm text-[var(--muted)]">
-        <p>
-          <span className="brand-font text-[var(--teal-deep)]">Guru Nanak Ops Desk</span> · Front
-          desk & outreach for Guru Nanak Hospital
-        </p>
-        <nav className="flex gap-4">
-          <Link href="/bookings" className="hover:text-[var(--teal)]">Bookings</Link>
-          <Link href="/camps" className="hover:text-[var(--teal)]">Camp follow-up</Link>
-          <Link href="/results" className="hover:text-[var(--teal)]">Results</Link>
-        </nav>
+      {/* Hospital-style footer */}
+      <footer className="site-footer">
+        <div className="landing-wrap grid gap-10 py-12 md:grid-cols-[1.2fr_1fr_1fr]">
+          <div>
+            <BrandMark href="/" light />
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/80">
+              Our commitment to exceptional care is reflected in round-the-clock services — Ops Desk
+              helps the team keep every patient request owned.
+            </p>
+          </div>
+          <div>
+            <h4 className="mb-4 font-bold uppercase tracking-wide text-[var(--theme-color2)]">
+              Quick Links
+            </h4>
+            <ul className="space-y-2 text-sm">
+              <li>
+                <Link href="/dashboard">Ops Desk</Link>
+              </li>
+              <li>
+                <Link href="/bookings">Bookings</Link>
+              </li>
+              <li>
+                <Link href="/camps">Camp follow-up</Link>
+              </li>
+              <li>
+                <Link href="/results">Results</Link>
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h4 className="mb-4 font-bold uppercase tracking-wide text-[var(--theme-color2)]">
+              Contact
+            </h4>
+            <ul className="space-y-2 text-sm text-white/85">
+              <li>Pangani, Muranga Road</li>
+              <li>
+                <a href="mailto:info@gnrsh.co.ke">info@gnrsh.co.ke</a>
+              </li>
+              <li>
+                <a href="tel:+254709157000">0709 157 000 / 0722 023 884</a>
+              </li>
+              <li>
+                <a href="https://gurunanakhospital.co.ke/" target="_blank" rel="noreferrer">
+                  gurunanakhospital.co.ke
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div className="border-t border-white/10">
+          <div className="landing-wrap flex flex-wrap items-center justify-between gap-3 py-4 text-xs text-white/70">
+            <p>© Copyright Guru Nanak Ramgarhia Sikh Hospital · Ops Desk demo</p>
+            <p>English & Kiswahili</p>
+          </div>
+        </div>
       </footer>
-    </div>
-  );
-}
-
-function SectionHead({
-  eyebrow,
-  title,
-  sub,
-  dark,
-  left,
-}: {
-  eyebrow: string;
-  title: string;
-  sub?: string;
-  dark?: boolean;
-  left?: boolean;
-}) {
-  return (
-    <div className={left ? "" : "mx-auto max-w-2xl text-center"}>
-      <p
-        className={`text-sm font-bold uppercase tracking-widest ${
-          dark ? "text-[var(--mint)]" : "text-[var(--teal)]"
-        }`}
-      >
-        {eyebrow}
-      </p>
-      <h2 className="mt-3 text-3xl leading-tight sm:text-4xl">{title}</h2>
-      {sub && (
-        <p className={`mt-4 text-lg ${dark ? "text-white/75" : "text-[var(--muted)]"}`}>{sub}</p>
-      )}
     </div>
   );
 }
@@ -300,7 +369,7 @@ function SmsBubble({ lang, text, offset }: { lang: string; text: string; offset?
         <span>SMS · {lang}</span>
         <span className="pill bg-[#e4f5eb] text-[var(--ok)]">Ready to send</span>
       </div>
-      <p className="mt-3">{text}</p>
+      <p className="mt-3 text-[var(--color-dark)]">{text}</p>
     </div>
   );
 }
@@ -312,22 +381,17 @@ function HeroMockup() {
     { name: "Receipt R-2041", meta: "HbA1c · In lab 3 days", label: "Delayed", tone: "warn" },
   ] as const;
   const toneClass = {
-    info: "bg-[var(--mint)] text-[var(--teal-deep)]",
+    info: "bg-[var(--mint)] text-[var(--theme-color)]",
     danger: "bg-[#fde8e5] text-[var(--coral)]",
     warn: "bg-[#fff1df] text-[#8a5200]",
   };
 
   return (
     <div className="relative animate-rise-delay">
-      <div className="hero-glow" aria-hidden />
       <div className="panel relative p-5 sm:p-6" aria-label="Example of the Ops Desk board">
         <div className="flex items-center justify-between">
-          <p className="brand-font text-lg text-[var(--teal-deep)]">Today at the desk</p>
-          <div className="flex gap-1.5" aria-hidden>
-            <span className="h-2.5 w-2.5 rounded-full bg-[var(--line)]" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[var(--line)]" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[var(--line)]" />
-          </div>
+          <p className="brand-font text-lg text-[var(--theme-color)]">Today at the desk</p>
+          <span className="pill bg-[var(--theme-color2)] text-[var(--theme-color)]">Live demo</span>
         </div>
         <div className="mt-4 grid grid-cols-3 gap-3">
           {[
@@ -335,8 +399,8 @@ function HeroMockup() {
             ["4", "Waiting after camp"],
             ["2", "Stuck results"],
           ].map(([v, l]) => (
-            <div key={l} className="rounded-xl bg-[var(--paper)] p-3">
-              <p className="brand-font text-3xl text-[var(--teal-deep)]">{v}</p>
+            <div key={l} className="rounded-lg bg-[var(--theme-bg-light)] p-3">
+              <p className="brand-font text-3xl text-[var(--theme-color)]">{v}</p>
               <p className="mt-1 text-xs font-semibold text-[var(--muted)]">{l}</p>
             </div>
           ))}
@@ -345,7 +409,7 @@ function HeroMockup() {
           {rows.map((r) => (
             <li key={r.name} className="flex items-center justify-between gap-3 py-3">
               <div>
-                <p className="font-semibold">{r.name}</p>
+                <p className="font-semibold text-[var(--color-dark)]">{r.name}</p>
                 <p className="text-xs text-[var(--muted)]">{r.meta}</p>
               </div>
               <span className={`pill ${toneClass[r.tone]}`}>
@@ -356,10 +420,9 @@ function HeroMockup() {
           ))}
         </ul>
       </div>
-
-      <div className="panel float-card absolute -bottom-6 -left-4 hidden max-w-[240px] p-4 sm:block">
-        <p className="text-xs font-semibold uppercase tracking-wide text-[var(--ok)]">✓ Booking confirmed</p>
-        <p className="mt-1 text-sm">SMS sent to Wanjiru in Kiswahili</p>
+      <div className="panel float-card absolute -bottom-5 -left-3 hidden max-w-[240px] p-4 sm:block">
+        <p className="text-xs font-semibold uppercase tracking-wide text-[var(--ok)]">Booking confirmed</p>
+        <p className="mt-1 text-sm text-[var(--color-dark)]">SMS sent to Wanjiru in Kiswahili</p>
       </div>
     </div>
   );

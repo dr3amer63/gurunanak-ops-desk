@@ -7,23 +7,24 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Yantramanav:wght@400;500;700;900&display=swap"
     rel="stylesheet"
   />
   <style>
     :root {
-      --ink: #14201c;
-      --muted: #5a6b64;
-      --paper: #f3f7f5;
-      --teal: #0b5f5a;
-      --teal-deep: #084844;
-      --mint: #c8e6df;
+      --ink: #19232b;
+      --muted: #757f95;
+      --paper: #f2f3f5;
+      --teal: #0621b4;
+      --teal-deep: #012758;
+      --mint: #e8ecfb;
+      --gold: #f4cf16;
       --amber: #c47a12;
-      --line: #c9d6d1;
+      --line: rgba(0, 0, 0, 0.08);
       --card: #ffffff;
-      --shadow: 0 18px 40px rgba(8, 40, 36, 0.08);
-      --display: "Fraunces", Georgia, serif;
-      --body: "Manrope", system-ui, sans-serif;
+      --shadow: 0 0 40px 5px rgb(0 0 0 / 5%);
+      --display: "Yantramanav", sans-serif;
+      --body: "Roboto", sans-serif;
     }
 
     * {
@@ -38,7 +39,7 @@
       overflow: hidden;
       font-family: var(--body);
       color: var(--ink);
-      background: #0a2e2b;
+      background: #012758;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -64,9 +65,9 @@
         transform 0.55s ease,
         visibility 0.55s;
       background:
-        radial-gradient(ellipse 80% 50% at 8% -8%, #d7ebe6 0%, transparent 55%),
-        radial-gradient(ellipse 55% 40% at 100% 0%, #efe6d8 0%, transparent 48%),
-        linear-gradient(180deg, #f7faf8 0%, var(--paper) 42%, #eef4f1 100%);
+        radial-gradient(ellipse 80% 50% at 8% -8%, rgba(250, 207, 7, 0.18) 0%, transparent 55%),
+        radial-gradient(ellipse 55% 40% at 100% 0%, rgba(5, 40, 227, 0.1) 0%, transparent 48%),
+        linear-gradient(180deg, #f8f9fd 0%, var(--paper) 42%, #eef1f9 100%);
     }
 
     .slide.active {
@@ -81,8 +82,8 @@
       position: absolute;
       inset: 0;
       background:
-        radial-gradient(circle at 18% 72%, rgba(11, 95, 90, 0.07), transparent 42%),
-        radial-gradient(circle at 88% 78%, rgba(196, 122, 18, 0.06), transparent 38%);
+        radial-gradient(circle at 18% 72%, rgba(5, 40, 227, 0.07), transparent 42%),
+        radial-gradient(circle at 88% 78%, rgba(250, 207, 7, 0.1), transparent 38%);
       pointer-events: none;
     }
 
@@ -103,12 +104,18 @@
       color: var(--teal-deep);
     }
 
-    .brand span {
+    .brand > span {
       display: block;
-      font-weight: 500;
-      font-size: 0.52em;
+    }
+
+    .brand > span > span {
+      display: block;
+      font-weight: 600;
+      font-size: 0.42em;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
       color: var(--muted);
-      margin-top: 0.15em;
+      margin-top: 0.2em;
     }
 
     .headline {
@@ -145,7 +152,7 @@
       width: 3.5rem;
       height: 4px;
       border-radius: 999px;
-      background: linear-gradient(90deg, var(--teal), var(--mint));
+      background: linear-gradient(90deg, var(--teal), var(--gold));
       margin-top: 1.75rem;
     }
 
@@ -334,9 +341,12 @@
     <section class="slide active" data-slide="0" aria-label="What it is">
       <div class="slide-inner">
         <p class="slide-label rise rise-1">Guru Nanak Hospital</p>
-        <h1 class="brand rise rise-1">
-          Guru Nanak
-          <span>Ops Desk</span>
+        <h1 class="brand rise rise-1" style="display:flex;align-items:center;gap:1rem;">
+          <img src="/hospital-logo.png" alt="Guru Nanak Hospital" height="64" style="height:64px;width:auto;flex-shrink:0;background:#fff;border-radius:8px;padding:6px 10px" />
+          <span>
+            Ops Desk
+            <span>Front desk &amp; outreach</span>
+          </span>
         </h1>
         <p class="headline rise rise-2">
           Front desk &amp; outreach — every booking, camp referral, and result owned in one place.
